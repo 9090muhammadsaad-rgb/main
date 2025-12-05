@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All-in-One Backend Saver</title>
+    <style>
+        /* CSS to center the content and hide non-active views */
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background-color: #f4f4f4; }
+        .view {
+            display: none; /* By default, all views are hidden */
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 300px;
+        }
+        .active {
+            display: block; /* Only the active view is displayed */
+        }
+        h2 { text-align: center; color: #333; }
+        input[type="text"], input[type="password"], textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            border-radius: 4px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        button:hover { background-color: #4cae4c; }
+        .link { cursor: pointer; color: #007bff; text-decoration: underline; margin-top: 10px; display: block; text-align: center; }
+        .success-message { color: green; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <div id="login-view" class="view active">
+            <h2>لاگ ان</h2>
+            <form id="login-form" method="POST" action="http://<آپ کا Kali IP>:5000/login"> 
+                <label for="login-username">یوزرنیم:</label>
+                <input type="text" id="login-username" name="username" required>
+                
+                <label for="login-password">پاس ورڈ:</label>
+                <input type="password" id="login-password" name="password" required>
+                
+                <button type="submit">لاگ ان کریں</button>
+            </form>
+            <span class="link" onclick="showView('signup-view')">اکاؤنٹ نہیں ہے؟ سائن اپ کریں</span>
+        </div>
+
+        <div id="signup-view" class="view">
+            <h2>سائن اپ</h2>
+             <form id="signup-form" method="POST" action="http://<آپ کا Kali IP>:5000/signup">
+                <label for="signup-username">یوزرنیم (جسے آپ مانیٹر کریں گے):</label>
+                <input type="text" id="signup-username" name="username" required>
+                
+                <label for="signup-password">پاس ورڈ:</label>
+                <input type="password" id="signup-password" name="password" required>
+                
+                <button type="submit">اکاؤنٹ بنائیں</button>
+            </form>
+            <span class="link" onclick="showView('login-view')">پہلے سے ہی اکاؤنٹ ہے؟ لاگ ان کریں</span>
+        </div>
+
+        <div id="dashboard-view" class="view">
+            <h2>ڈیش بورڈ</h2>
+            <p>خوش آمدید، یوزر! (اصلی یوزرنیم لاگ ان کے بعد بیک اینڈ سے آئے گا)</p>
+             <form id="post-form" method="POST" action="http://<آپ کا Kali IP>:5000/dashboard">
+                <label for="post-data">کوئی ڈیٹا محفوظ کریں:</label>
+                <textarea id="post-data" name="data" rows="4" required></textarea>
+                <button type="submit">محفوظ کریں</button>
+            </form>
+            <p class="success-message" id="success-msg" style="display: none;">ڈیٹا کامیابی سے محفوظ ہو گیا!</p>
+            
+            <button onclick="showView('login-view')">لاگ آؤٹ</button>
+        </div>
+
+    </div>
+
+    <script>
+        // فنکشن جو مختلف "ویوز" کو دکھاتا اور چھپاتا ہے
+        function showView(viewId) {
+            // تمام ویوز سے active کلاس ہٹائیں
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+            // صرف مطلوبہ ویو کو active کلاس دیں
+            document.getElementById(viewId).classList.add('active');
+            
+            // اگر کوئی فارم سبمٹ ہو کر اس پیج پر واپس آتا ہے تو success میسج چھپا دیں
+            document.getElementById('success-msg').style.display = 'none';
+        }
+        
+        // لاگ ان/پوسٹ فارم سبمٹ ہینڈلنگ 
+        // چونکہ ہم نے action میں براہ راست Kali IP دی ہے، ڈیٹا بیک اینڈ پر چلا جائے گا
+        // لیکن اگر بیک اینڈ ہمیں واپس اسی پیج پر بھیجتا ہے (redirect کرتا ہے) تو یہ فنکشنز کام آئیں گے
+        
+        document.getElementById('post-form').addEventListener('submit', function(e) {
+            // یہاں آپ مزید JavaScript شامل کر سکتے ہیں تاکہ فارم سبمٹ ہونے پر یوزر کو feedback ملے
+            // مثال کے طور پر، پوسٹ کامیابی سے ہو گئی ہے کا میسج دکھانے کے لیے:
+            // e.preventDefault(); // اگر آپ redirect نہیں چاہتے
+            // document.getElementById('success-msg').style.display = 'block';
+        });
+
+        // یہ فنکشن مثال کے لیے ہے، اصل لاگ ان Flask کے سیشنز پر انحصار کرے گا
+        /*
+        function handleLoginSuccess() {
+            // فرض کریں لاگ ان کامیاب ہے، تو ڈیش بورڈ دکھائیں
+            showView('dashboard-view');
+        }
+        */
+    </script>
+</body>
+</html>
